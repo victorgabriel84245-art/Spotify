@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JVZIN SENSI PRO V2 - Mega Update</title>
+    <style>
+        :root {
+            --primary: #1DB954;
+            --secondary: #191414;
+            --dark-bg: #000000;
+            --card-bg: #0a0a0a;
+            --text-main: #ffffff;
+            --text-dim: #b3b3b3;
+            --accent: #1ed760;
+            --danger: #ff0000;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body { background: var(--dark-bg); color: var(--text-main); overflow: hidden; }
+
+        #floating-icon {
+            position: fixed; top: 100px; left: 20px;
+            width: 75px; height: 75px;
+            background: var(--card-bg);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 35px var(--primary); cursor: move;
+            z-index: 9999; border: 3px solid var(--primary);
+            overflow: hidden; user-select: none; touch-action: none;
+        }
+        #floating-icon img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+        #trick-button {
+            display: none; position: fixed; top: 50%; left: 70%;
+            width: 50px; height: 50px;
+            background: rgba(29, 185, 84, 0.2);
+            border: 2px solid var(--primary); border-radius: 50%;
+            z-index: 9997; cursor: move; touch-action: none;
+            box-shadow: 0 0 20px var(--primary);
+            align-items: center; justify-content: center;
+        }
+        #trick-button::after { content: ''; width: 30%; height: 30%; background: var(--primary); border-radius: 50%; }
+        .locked { cursor: default !important; border-color: #ffffff !important; box-shadow: 0 0 20px #ffffff !important; }
+
+        #app-menu {
+            display: none; position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); width: 92%; max-width: 800px;
+            height: 450px; background: var(--card-bg); border-radius: 20px;
+            padding: 0; box-shadow: 0 0 120px rgba(0,0,0,1);
+            border: 1px solid rgba(255, 255, 255, 0.1); z-index: 10000;
+            overflow: hidden; animation: popIn 0.3s ease;
+            flex-direction: row;
+        }
+
+        @keyframes popIn { from { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+
+        #overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.92); z-index: 9998; backdrop-filter: blur(10px);
+        }
+
+        .sidebar {
+            width: 110px; background: #080808; border-right: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex; flex-direction: column; align-items: center; padding: 15px 0;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            width: 90%; height: 70px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; cursor: pointer;
+            border-radius: 12px; margin: 5px 0; transition: 0.3s;
+            color: var(--text-dim); font-size: 10px; text-align: center;
+            padding: 5px; position: relative;
+        }
+
+        .nav-item:hover { background: rgba(255, 255, 255, 0.03); }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--primary);
+        }
+        .nav-item.active::before {
+            content: ''; position: absolute; left: 0; top: 20%; height: 60%;
+            width: 3px; background: var(--primary); border-radius: 0 5px 5px 0;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .nav-icon { font-size: 24px; margin-bottom: 5px; }
+
+        .content {
+            flex: 1; padding: 25px; overflow-y: auto; display: flex; flex-direction: column; background: #0a0a0a;
+        }
+
+        header { margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        header h1 { font-size: 20px; color: var(--primary); text-transform: uppercase; font-weight: 900; }
+        .close-btn { background: var(--danger); color: white; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-weight: bold; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .section { margin-bottom: 15px; background: rgba(255, 255, 255, 0.02); padding: 15px; border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.05); }
+        .section-title { font-size: 11px; color: var(--accent); margin-bottom: 12px; text-transform: uppercase; font-weight: 900; opacity: 0.8; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .switch-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px; background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px; cursor: pointer; transition: 0.2s; font-size: 13px;
+        }
+        .switch-item.active { background: rgba(29, 185, 84, 0.1); border: 1px solid var(--primary); }
+        .dot { width: 10px; height: 10px; border-radius: 50%; background: #222; }
+        .active .dot { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+        .btn-activate {
+            width: 100%; padding: 15px; border: none; border-radius: 12px;
+            background: var(--primary); color: black; font-size: 15px; font-weight: 900; cursor: pointer;
+            text-transform: uppercase; margin-top: 10px;
+        }
+
+        .btn-gerar-sensi {
+            width: 100%; padding: 12px; border: none; border-radius: 12px;
+            background: linear-gradient(45deg, var(--primary), var(--accent)); color: black; 
+            font-size: 14px; font-weight: 900; cursor: pointer;
+            text-transform: uppercase; margin-top: 8px;
+        }
+
+        input, select {
+            width: 100%; padding: 12px; border-radius: 10px;
+            background: #000; color: white; border: 1px solid #222;
+            margin-bottom: 8px; font-weight: bold; outline: none;
+        }
+
+        #loading-id { display: none; text-align: center; margin-top: 15px; }
+        .spinner { width: 25px; height: 25px; border: 3px solid rgba(255,255,255,0.1); border-top: 3px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 10px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        #results { display: none; margin-top: 15px; }
+        .res-card { background: #000; padding: 15px; border-radius: 15px; border: 1px solid var(--primary); }
+        .res-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 13px; }
+        .res-val { color: var(--accent); font-weight: 900; }
+
+        #sensi-result { display: none; margin-top: 15px; }
+        .sensi-card { background: #000; padding: 15px; border-radius: 15px; border: 2px solid var(--primary); }
+        .sensi-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 13px; }
+        .sensi-item:last-child { border-bottom: none; }
+        .sensi-label { color: var(--text-dim); }
+        .sensi-value { color: var(--accent); font-weight: 900; font-size: 16px; }
+
+        /* Paleta de Cores */
+        .color-palette {
+            display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;
+        }
+
+        .color-option {
+            width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+            border: 2px solid transparent; transition: 0.3s;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.selected {
+            border-color: white; box-shadow: 0 0 20px currentColor;
+        }
+
+        .color-verde { background: #1DB954; }
+        .color-vermelho { background: #ff0000; }
+        .color-azul { background: #0099ff; }
+        .color-roxo { background: #9933ff; }
+        .color-rosa { background: #ff1493; }
+        .color-amarelo { background: #ffff00; }
+        .color-ciano { background: #00ffff; }
+        .color-laranja { background: #ff6600; }
+    </style>
+</head>
+<body>
+
+    <div id="floating-icon">
+        <img src="clown_spotify_logo.png" alt="Logo" id="logo-img" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/1/19/Spotify_logo_without_text.svg';">
+    </div>
+
+    <div id="trick-button"></div>
+    <div id="overlay" onclick="toggleMenu( )"></div>
+
+    <div id="app-menu">
+        <div class="sidebar">
+            <div class="nav-item active" onclick="switchTab(event, 'activation')">
+                <div class="nav-icon">🔑</div>
+                <div>Ativação</div>
+            </div>
+            <div class="nav-item" onclick="switchTab(event, 'optimization')">
+                <div class="nav-icon">🚀</div>
+                <div>Otimização</div>
+            </div>
+            <div class="nav-item" onclick="switchTab(event, 'combat')">
+                <div class="nav-icon">🎯</div>
+                <div>Combate</div>
+            </div>
+            <div class="nav-item" onclick="switchTab(event, 'network')">
+                <div class="nav-icon">🌐</div>
+                <div>Rede</div>
+            </div>
+            <div class="nav-item" onclick="switchTab(event, 'trick')">
+                <div class="nav-icon">⚡</div>
+                <div>Trick</div>
+            </div>
+            <div class="nav-item" onclick="switchTab(event, 'security')">
+                <div class="nav-icon">🛡️</div>
+                <div>Segurança</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <header>
+                <h1>JVZIN SENSI PRO V2</h1>
+                <button class="close-btn" onclick="toggleMenu()">X</button>
+            </header>
+
+            <div id="activation" class="tab-content active">
+                <div class="section">
+                    <div class="section-title">Ativação via ID</div>
+                    <input type="text" id="playerID" placeholder="Digite seu ID">
+                    <select id="brand">
+                        <option value="">Selecione a marca</option>
+                        <option value="Samsung">Samsung</option>
+                        <option value="Xiaomi">Xiaomi</option>
+                        <option value="Motorola">Motorola</option>
+                        <option value="iPhone">iPhone</option>
+                        <option value="Realme">Realme</option>
+                    </select>
+                    <button class="btn-gerar-sensi" onclick="gerarSensi()">Gerar Sensi</button>
+                    <div id="sensi-result">
+                        <div class="sensi-card">
+                            <div style="text-align: center; color: var(--primary); font-weight: 900; margin-bottom: 12px; font-size: 14px;">SENSIBILIDADE GERADA</div>
+                            <div class="sensi-item">
+                                <span class="sensi-label">Geral:</span>
+                                <span class="sensi-value" id="sensi_geral">0</span>
+                            </div>
+                            <div class="sensi-item">
+                                <span class="sensi-label">ADS:</span>
+                                <span class="sensi-value" id="sensi_ads">0</span>
+                            </div>
+                            <div class="sensi-item">
+                                <span class="sensi-label">Câmera:</span>
+                                <span class="sensi-value" id="sensi_camera">0</span>
+                            </div>
+                            <div class="sensi-item">
+                                <span class="sensi-label">Velocidade:</span>
+                                <span class="sensi-value" id="sensi_velocidade">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn-activate" id="btn-activate" onclick="activateID()">Ativar no ID</button>
+                    <div id="loading-id">
+                        <div class="spinner"></div>
+                        <p id="loading-text" style="font-size:11px; color:var(--primary);">Localizando ID...</p>
+                    </div>
+                    <div id="results">
+                        <div class="res-card">
+                            <div class="res-row"><span>STATUS:</span> <span class="res-val">VINCULADA ✅</span></div>
+                            <div class="res-row"><span>ID:</span> <span class="res-val" id="res_id">0</span></div>
+                            <div class="res-row"><span>Geral:</span> <span class="res-val" id="v_geral">0</span></div>
+                            <div class="res-row"><span>DPI:</span> <span class="res-val" id="v_dpi">0</span></div>
+                            <div class="res-row"><span>Botão:</span> <span class="res-val" id="v_btn">0%</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="optimization" class="tab-content">
+                <div class="section">
+                    <div class="section-title">Otimização</div>
+                    <div class="grid-2">
+                        <div class="switch-item" onclick="toggle(this)"><span>Resfriar CPU</span><div class="dot"></div></div>
+                        <div class="switch-item" onclick="toggle(this)"><span>Sensi Toque</span><div class="dot"></div></div>
+                        <div class="switch-item" onclick="toggle(this)"><span>Calibrar Tela</span><div class="dot"></div></div>
+                        <div class="switch-item" onclick="toggle(this)"><span>Limpeza RAM</span><div class="dot"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="combat" class="tab-content">
+                <div class="section">
+                    <div class="section-title">Combate</div>
+                    <div class="grid-2">
+                        <div class="switch-item" onclick="toggle(this)"><span>Aim Assist</span><div class="dot"></div></div>
+                        <div class="switch-item" onclick="toggle(this)"><span>Estabilizador</span><div class="dot"></div></div>
+                        <div class="switch-item" onclick="toggle(this)"><span>No Recoil</span><div class="dot"></div></div>
+                        <div class="switch-item" onclick="toggle(this)"><span>Macro Gelo</span><div class="dot"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="network" class="tab-content">
+                <div class="section">
+                    <div class="section-title">Rede</div>
+                    <div class="grid-2">
+                        <div class="switch-item" onclick="toggle(this)"><span>Otimizar Ping</span><div class="dot"></div></div>
+                        <div class="switch-item" onclick="toggle(this)"><span>DNS Gamer</span><div class="dot"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="trick" class="tab-content">
+                <div class="section">
+                    <div class="section-title">Botão Trick</div>
+                    <div class="switch-item" id="toggleTrick" onclick="toggleTrick()">
+                        <span>Ativar Botão Trick</span>
+                        <div class="dot"></div>
+                    </div>
+                    <div id="trickControls" style="display:none; margin-top:15px;">
+                        <input type="range" min="30" max="130" value="50" oninput="updateTrickSize(this.value)">
+                        <button onclick="toggleLock()" id="lockBtn" style="width:100%; padding:10px; background:transparent; border:1px solid var(--primary); color:var(--primary); border-radius:10px; margin-top:10px;">🔓 Destravado</button>
+                        
+                        <div style="margin-top: 15px;">
+                            <div style="font-size: 11px; color: var(--accent); text-transform: uppercase; font-weight: 900; margin-bottom: 10px;">Escolher Cor</div>
+                            <div class="color-palette">
+                                <div class="color-option color-verde selected" onclick="changeButtonColor('#1DB954', this)"></div>
+                                <div class="color-option color-vermelho" onclick="changeButtonColor('#ff0000', this)"></div>
+                                <div class="color-option color-azul" onclick="changeButtonColor('#0099ff', this)"></div>
+                                <div class="color-option color-roxo" onclick="changeButtonColor('#9933ff', this)"></div>
+                                <div class="color-option color-rosa" onclick="changeButtonColor('#ff1493', this)"></div>
+                                <div class="color-option color-amarelo" onclick="changeButtonColor('#ffff00', this)"></div>
+                                <div class="color-option color-ciano" onclick="changeButtonColor('#00ffff', this)"></div>
+                                <div class="color-option color-laranja" onclick="changeButtonColor('#ff6600', this)"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="security" class="tab-content">
+                <div class="section">
+                    <div class="section-title">Segurança</div>
+                    <div class="grid-2">
+                        <div class="switch-item" onclick="toggle(this)"><span>Anti-Ban</span><div class="dot"></div></div>
+                        <div class="switch-item" onclick="toggle(this)"><span>HS 100%</span><div class="dot"></div></div>
+                        <div class="switch-item" onclick="toggle(this)"><span>Mira Gruda</span><div class="dot"></div></div>
+                        <div class="switch-item" onclick="toggle(this)"><span>Regedit VIP</span><div class="dot"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isLocked = false;
+        let isDragging = false;
+        let startX, startY;
+        let currentTrickColor = '#1DB954';
+
+        const icon = document.getElementById('floating-icon');
+        const trickBtn = document.getElementById('trick-button');
+
+        icon.addEventListener('pointerdown', (e) => {
+            isDragging = false; startX = e.clientX; startY = e.clientY;
+            const move = (e) => {
+                if (Math.abs(e.clientX - startX) > 5 || Math.abs(e.clientY - startY) > 5) {
+                    isDragging = true;
+                    icon.style.left = (e.clientX - 37) + 'px';
+                    icon.style.top = (e.clientY - 37) + 'px';
+                }
+            };
+            const up = () => {
+                if (!isDragging) toggleMenu();
+                document.removeEventListener('pointermove', move);
+                document.removeEventListener('pointerup', up);
+            };
+            document.addEventListener('pointermove', move);
+            document.addEventListener('pointerup', up);
+        });
+
+        trickBtn.addEventListener('pointerdown', (e) => {
+            if (isLocked) return;
+            const move = (e) => {
+                trickBtn.style.left = (e.clientX - (trickBtn.offsetWidth/2)) + 'px';
+                trickBtn.style.top = (e.clientY - (trickBtn.offsetHeight/2)) + 'px';
+            };
+            const up = () => {
+                document.removeEventListener('pointermove', move);
+                document.removeEventListener('pointerup', up);
+            };
+            document.addEventListener('pointermove', move);
+            document.addEventListener('pointerup', up);
+        });
+
+        function toggleMenu() {
+            const menu = document.getElementById('app-menu');
+            const overlay = document.getElementById('overlay');
+            const isVisible = menu.style.display === 'flex';
+            menu.style.display = isVisible ? 'none' : 'flex';
+            overlay.style.display = isVisible ? 'none' : 'block';
+        }
+
+        function switchTab(event, tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        function gerarSensi() {
+            const brand = document.getElementById('brand').value;
+            if (!brand) {
+                alert("Selecione uma marca!");
+                return;
+            }
+
+            const sensibilidades = {
+                'Samsung': { geral: 85, ads: 72, camera: 68, velocidade: 90 },
+                'Xiaomi': { geral: 92, ads: 78, camera: 75, velocidade: 88 },
+                'Motorola': { geral: 80, ads: 70, camera: 65, velocidade: 85 },
+                'iPhone': { geral: 95, ads: 82, camera: 80, velocidade: 92 },
+                'Realme': { geral: 88, ads: 75, camera: 72, velocidade: 87 }
+            };
+
+            const sensi = sensibilidades[brand] || { geral: 80, ads: 70, camera: 65, velocidade: 85 };
+            
+            document.getElementById('sensi_geral').innerText = sensi.geral;
+            document.getElementById('sensi_ads').innerText = sensi.ads;
+            document.getElementById('sensi_camera').innerText = sensi.camera;
+            document.getElementById('sensi_velocidade').innerText = sensi.velocidade;
+            document.getElementById('sensi-result').style.display = 'block';
+        }
+
+        function toggleTrick() {
+            const btn = document.getElementById('trick-button');
+            const item = document.getElementById('toggleTrick');
+            const controls = document.getElementById('trickControls');
+            item.classList.toggle('active');
+            btn.style.display = item.classList.contains('active') ? 'flex' : 'none';
+            controls.style.display = item.classList.contains('active') ? 'block' : 'none';
+        }
+
+        function updateTrickSize(val) {
+            trickBtn.style.width = val + 'px'; trickBtn.style.height = val + 'px';
+        }
+
+        function toggleLock() {
+            isLocked = !isLocked;
+            trickBtn.classList.toggle('locked', isLocked);
+            document.getElementById('lockBtn').innerText = isLocked ? "🔒 Travado" : "🔓 Destravado";
+        }
+
+        function changeButtonColor(color, element) {
+            currentTrickColor = color;
+            trickBtn.style.borderColor = color;
+            trickBtn.style.boxShadow = `0 0 20px ${color}`;
+            
+            document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+        }
+
+        function toggle(el) { el.classList.toggle('active'); }
+
+        function activateID() {
+            const id = document.getElementById('playerID').value;
+            if (id.length < 5) { alert("ID Inválido!"); return; }
+            document.getElementById('btn-activate').style.display = 'none';
+            document.getElementById('loading-id').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            const steps = ["Localizando...", "Verificando...", "Injetando...", "Concluído!"];
+            let i = 0;
+            const interval = setInterval(() => {
+                document.getElementById('loading-text').innerText = steps[i++];
+                if(i >= steps.length) {
+                    clearInterval(interval);
+                    showResults(id);
+                }
+            }, 800);
+        }
+
+        function showResults(id) {
+            document.getElementById('loading-id').style.display = 'none';
+            document.getElementById('btn-activate').style.display = 'block';
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('res_id').innerText = id;
+            document.getElementById('v_geral').innerText = Math.floor(Math.random() * 41) + 160;
+            document.getElementById('v_btn').innerText = Math.floor(Math.random() * 21) + 29 + '%';
+            document.getElementById('v_dpi').innerText = Math.floor(Math.random() * 901) + 500;
+        }
+    </script>
+</body>
+</html>
